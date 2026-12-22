@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarungOrbit — Stellar split-bill settlement</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;background:#0b1020;color:#eef}
+.card{background:#151b33;border-radius:14px;padding:1.2rem;margin:1rem 0}
+input,button{padding:.6rem;border-radius:8px;border:1px solid #334;background:#0e1430;color:#eef;width:100%;margin:.3rem 0;box-sizing:border-box}
+button{background:#f5c542;color:#111;font-weight:700;cursor:pointer}
+.paid{color:#7ee787}.pending{color:#f5c542}code{word-break:break-all}
+</style></head><body>
+<h1>🛰️ WarungOrbit</h1>
+<p>Split a warung / agent-counter bill and settle each share on <b>Stellar testnet</b> with a memo code. The counter verifies payment straight from Horizon — no middleman, no spreadsheet.</p>
+<div class="card">
+<label>Shop Stellar account (destination)<input id="dest" placeholder="G..."></label>
+<label>Total bill (XLM)<input id="total" type="number" value="6" step="0.1"></label>
+<label>Participants (comma separated)<input id="people" value="Sari, Budi"></label>
+<button id="make">Create payment intents</button>
+<div id="out"></div>
+<button id="check">Verify on Horizon testnet</button>
+<div id="status"></div>
+</div>
+<script type="module">
+import { makeIntents, verifyIntents, summarize } from "./src/logic.js";
+let intents = [];
+const $ = (id) => document.getElementById(id);
+$("make").onclick = () => {
+  intents = makeIntents("B" + Date.now().toString(36).toUpperCase(),
+    Number($("total").value),
+    $("people").value.split(",").map(s => s.trim()).filter(Boolean),
+    $("dest").value.trim());
+  render();
+};
+function render() {
+  $("out").innerHTML = intents.map(i =>
+    `<p class="${i.status}">${i.payer}: <b>${i.amountXlm} XLM</b> · memo <code>${i.memo}</code> · ${i.status}${i.txHash ? ` · <a href="https://stellar.expert/explorer/testnet/tx/${i.txHash}" style="color:#7ee787">tx</a>` : ""}</p>`).join("");
+  const s = summarize(intents);
+  $("status").textContent = intents.length
+    ? `${s.paidCount}/${s.total} paid · collected ${s.collectedXlm} XLM · outstanding ${s.outstandingXlm} XLM${s.settled ? " · SETTLED ✅" : ""}` : "";
+}
+$("check").onclick = async () => {
+  if (!intents.length) return;
+  const dest = intents[0].destination;
+  const res = await fetch(`https://horizon-testnet.stellar.org/accounts/${dest}/payments?limit=50&order=desc`);
+  const data = await res.json();
+  const payments = [];
+  for (const p of data._embedded?.records ?? []) {
+    if (p.type !== "payment") continue;
+    const tx = await (await fetch(p._links.transaction.href)).json();
+    payments.push({ ...p, memo: tx.memo });
+  }
+  intents = verifyIntents(intents, payments);
+  render();
+};
+</script></body></html>

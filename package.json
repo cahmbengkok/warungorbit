@@ -1,0 +1,18 @@
+{
+  "name": "warung-orbit",
+  "version": "1.0.0",
+  "description": "Split-bill and kasbon settlement for small counters, settled on Stellar testnet",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test",
+    "demo": "node scripts/demo-onchain.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0",
+    "undici": "^8.14.1"
+  },
+  "type": "module"
+}

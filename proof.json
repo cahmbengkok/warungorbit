@@ -1,0 +1,16 @@
+{
+  "network": "stellar-testnet",
+  "shopAccount": "GBFZQBB3LYSOTZXHVJJ5W4NJGCXNQFPLJRIHZCK7QVS47MVSJCO7MFHP",
+  "payerAccount": "GB2N22EUGZUILTNIF6FP3JUPHRRYFVTBRSWPY26LPM5FQ7EJKYEC6SS3",
+  "intent": {
+    "billId": "DEMO1",
+    "payer": "Sari",
+    "amountXlm": 3,
+    "destination": "GBFZQBB3LYSOTZXHVJJ5W4NJGCXNQFPLJRIHZCK7QVS47MVSJCO7MFHP",
+    "memo": "WO-DEMO1-SARI",
+    "status": "pending"
+  },
+  "txHash": "10b8f8678e67aa6d9ad053fa2f6468a604bc900cf66da32d574138330380bcd4",
+  "explorer": "https://stellar.expert/explorer/testnet/tx/10b8f8678e67aa6d9ad053fa2f6468a604bc900cf66da32d574138330380bcd4",
+  "note": "Throwaway testnet accounts; secret keys intentionally not saved."
+}
